@@ -1,0 +1,17 @@
+.venv/
+.agent/
+.hermes/
+.env*
+!.env.example
+*.log
+*.db*
+*.sqlite*
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage*
+.DS_Store
+dist/
+data/

@@ -1,0 +1,12 @@
+services:
+  demo:
+    build: .
+    network_mode: none
+  live:
+    build: .
+    profiles: [live]
+    command: ["sh", "-c", "transitwatch sync && transitwatch analyze"]
+    volumes:
+      - records:/app/data
+volumes:
+  records:
