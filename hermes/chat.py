@@ -82,14 +82,14 @@ def answer(client, model, question, names):
             envelope = json.loads(reply) if isinstance(reply, str) else reply
             data = envelope.get("structuredContent")
             if data is None:
-                raise ValueError(f"Tool failed: {name}")
+                return "The tool could not answer that request. Try asking for the latest saved briefing."
             print(f"Hermes → {name}", file=sys.stderr)
             if name == "get_briefing":
                 return data.get("summary") or data["status"]
             messages.append(
                 {"role": "tool", "tool_name": name, "content": json.dumps(data)}
             )
-    raise RuntimeError("Tool call limit reached")
+    return "The tool call limit was reached. Ask a narrower question about saved data."
 
 
 def main():

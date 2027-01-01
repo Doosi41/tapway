@@ -26,7 +26,7 @@ Important limitation: the stock `hermes chat` entry point does not run with this
 
 For the stock Hermes loop on a host with sufficient memory, set `TRANSITWATCH_MODEL` to an installed Ollama model supporting 65,536 tokens, run `make hermes-setup`, then `.venv/bin/python hermes/launch.py native`. This optional profile requests that context size and exposes the three read-only tools. Its end-to-end model response has not been verified on the low-memory host.
 
-To reproduce the local chat acceptance check, run `make agent-check` with Ollama running and `qwen3:0.6b` installed. It uses a temporary database, rejects a synthetic injected record, checks the direct override filter, then sends an ordinary operator question through the model. It verifies the Hermes tool call, the reported 40% drop, and the database row counts. The override is intercepted before inference. This covers the tested inputs only.
+To reproduce the local chat acceptance check, run `make agent-check` with Ollama running and `qwen3:0.6b` installed. It uses a temporary database, rejects a synthetic injected record, and checks that the direct override is intercepted before inference. It also submits a request to refresh the data and an ordinary briefing question through the model. The check verifies that no write tool runs, the briefing reports a 40% drop, and database row counts stay unchanged. This covers the tested inputs only.
 
 For the container demo, run `make docker-check`. This builds the image and runs all three sessions in Compose. The same command runs in CI.
 

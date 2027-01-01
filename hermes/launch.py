@@ -14,6 +14,7 @@ os.environ["HERMES_HOME"] = str(home)
 os.environ["HERMES_SKIP_UPDATE_CHECK"] = "1"
 model = os.getenv("TRANSITWATCH_MODEL", "qwen3:0.6b")
 native = sys.argv[1:2] == ["native"]
+chat_mode = sys.argv[1:] not in (["test"], ["probe"], ["ops"])
 if native and not os.getenv("TRANSITWATCH_MODEL"):
     raise SystemExit(
         "Set TRANSITWATCH_MODEL to an Ollama model supporting a 65536-token context."
@@ -42,7 +43,7 @@ config = {
             "env": server_env,
             "timeout": 180,
             "tools": {"include": ["get_briefing", "list_incidents", "search_memory"]}
-            if native
+            if chat_mode
             else {},
         }
     },
