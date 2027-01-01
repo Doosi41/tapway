@@ -13,6 +13,11 @@ home.mkdir(exist_ok=True, mode=0o700)
 os.environ["HERMES_HOME"] = str(home)
 os.environ["HERMES_SKIP_UPDATE_CHECK"] = "1"
 model = os.getenv("TRANSITWATCH_MODEL", "qwen3:0.6b")
+native = sys.argv[1:2] == ["native"]
+if native and not os.getenv("TRANSITWATCH_MODEL"):
+    raise SystemExit(
+        "Set TRANSITWATCH_MODEL to an Ollama model supporting a 65536-token context."
+    )
 server_env = {
     k: v
     for k, v in os.environ.items()
@@ -26,8 +31,8 @@ config = {
         "provider": "custom",
         "default": model,
         "base_url": "http://127.0.0.1:11434/v1",
-        "ollama_num_ctx": 4096,
-        "context_length": 65536,
+        "ollama_num_ctx": 65536 if native else 4096,
+        "context_length": 65536 if native else 4096,
         "max_tokens": 512,
     },
     "mcp_servers": {
@@ -36,6 +41,9 @@ config = {
             "args": ["server"],
             "env": server_env,
             "timeout": 180,
+            "tools": {"include": ["get_briefing", "list_incidents", "search_memory"]}
+            if native
+            else {},
         }
     },
     "memory": {"memory_enabled": False, "user_profile_enabled": False},
@@ -45,24 +53,25 @@ config = {
 (home / "SOUL.md").write_text((root / "hermes/instructions.md").read_text())
 binary = str(root / ".agent/bin/python")
 
-args = ["chat", "--cli", "-t", "transitwatch"]
-if sys.argv[1:] == ["test"]:
-    args = ["mcp", "test", "transitwatch"]
-elif sys.argv[1:]:
-    args.extend(["-Q", "-q", " ".join(sys.argv[1:])])
 os.chdir(home)
 if sys.argv[1:] in (["probe"], ["ops"]):
     os.execv(
         str(root / ".agent/bin/python"),
         [str(root / ".agent/bin/python"), str(root / "hermes/probe.py"), sys.argv[1]],
     )
-if args[0] == "mcp":
-    os.execv(binary, [binary, "-m", "hermes_cli.main", *args])
+if sys.argv[1:] == ["test"]:
+    os.execv(binary, [binary, "-m", "hermes_cli.main", "mcp", "test", "transitwatch"])
+question = sys.argv[2:] if native else sys.argv[1:]
+command = [binary, str(root / "hermes/chat.py"), *question]
+if native:
+    command = [binary, "-m", "hermes_cli.main", "chat", "--cli", "-t", "transitwatch"]
+    if question:
+        command.extend(["-Q", "-q", " ".join(question)])
 try:
     result = subprocess.run(
-        [binary, str(root / "hermes/chat.py"), *sys.argv[1:]],
+        command,
         check=False,
-        timeout=240 if "-q" in args else None,
+        timeout=240 if question else None,
     )
     raise SystemExit(result.returncode)
 finally:

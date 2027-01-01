@@ -12,3 +12,4 @@ jobs:
           version: "0.14.0"
       - run: make lint test demo
       - run: make hermes-test
+      - run: make docker-check

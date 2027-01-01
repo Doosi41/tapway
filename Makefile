@@ -38,3 +38,8 @@ docker-check:
 	@command -v docker >/dev/null || (echo "Docker CLI is required for docker-check"; exit 1)
 	docker compose config >/dev/null
 	docker build --check .
+	docker compose run --rm --build demo
+
+.PHONY: agent-check
+agent-check: hermes-setup
+	.venv/bin/python demo/check_agent.py
